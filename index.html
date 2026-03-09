@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サイダークリッカー</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}header{padding:2rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.1)}h1{font-size:2rem;margin-bottom:.4rem}.sub{color:#94a3b8;font-size:.9rem}main{max-width:800px;margin:2rem auto;padding:0 1.5rem}.panel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}h2{color:#38bdf8;margin-bottom:1rem;font-size:1.1rem}.btn{padding:.7rem 1.5rem;background:#38bdf8;border:none;border-radius:6px;color:#0f172a;cursor:pointer;font-size:.95rem;font-family:inherit;font-weight:700;margin:.3rem;transition:opacity .2s}.btn:hover{opacity:.8}.btn.red{background:#ef4444;color:#fff}.btn.green{background:#10b981;color:#fff}.btn.yellow{background:#f59e0b;color:#000}.result{margin-top:1rem;padding:1rem;background:rgba(255,255,255,.03);border-radius:6px;line-height:2}
+body{background:linear-gradient(180deg,#0a1628,#0d2137)}
+.soda-wrap{text-align:center;padding:2rem}
+.soda{font-size:6rem;cursor:pointer;display:inline-block;transition:transform .1s;user-select:none;filter:drop-shadow(0 0 20px rgba(56,189,248,.5))}
+.soda:active{transform:scale(.88)}
+.count{font-size:2.5rem;font-weight:900;color:#38bdf8}
+.bubbles{position:fixed;pointer-events:none;top:0;left:0;width:100%;height:100%}
+.bubble{position:absolute;border-radius:50%;background:rgba(56,189,248,.3);animation:rise 1.5s ease-out forwards}
+@keyframes rise{to{transform:translateY(-100vh);opacity:0}}
+</style></head><body>
+<div class="bubbles" id="bubbles"></div>
+<header><h1>🥤 サイダークリッカー</h1><p class="sub">シュワシュワを集めて炭酸王になれ</p></header>
+<main>
+<div class="panel soda-wrap">
+  <div class="soda" id="soda" onclick="pop()">🥤</div>
+  <div class="count" id="count">0</div>
+  <div style="color:#94a3b8;font-size:.85rem;margin-top:.5rem">シュワ / 毎秒 <span id="cps">0</span></div>
+</div>
+<div class="panel">
+  <h2>🏭 生産設備</h2>
+  <div class="upgrades" id="upgrades"></div>
+</div>
+</main>
+<script>
+let soda=0,cps=0;
+const ups=[
+  {emoji:"💧",name:"炭酸水",cost:10,cps:.2,owned:0},
+  {emoji:"🍋",name:"レモン絞り機",cost:80,cps:1,owned:0},
+  {emoji:"🏭",name:"小規模工場",cost:500,cps:5,owned:0},
+  {emoji:"🚚",name:"配送トラック",cost:3000,cps:20,owned:0},
+  {emoji:"🌏",name:"海外展開",cost:20000,cps:100,owned:0},
+  {emoji:"🛸",name:"宇宙炭酸基地",cost:200000,cps:1000,owned:0},
+];
+function bubble(x,y){
+  const b=document.createElement("div");
+  b.className="bubble";
+  const sz=Math.random()*20+10;
+  b.style.cssText=`left:${x}px;top:${y}px;width:${sz}px;height:${sz}px`;
+  document.getElementById("bubbles").appendChild(b);
+  setTimeout(()=>b.remove(),1500);
+}
+function pop(e){
+  soda+=1;
+  if(e){bubble(e.clientX,e.clientY)}
+  render();
+}
+document.getElementById("soda").addEventListener("click",e=>pop(e));
+function buy(i){
+  const u=ups[i];
+  if(soda>=u.cost){soda-=u.cost;u.owned++;cps+=u.cps;u.cost=Math.round(u.cost*1.6);render();}
+}
+function render(){
+  document.getElementById("count").textContent=Math.floor(soda).toLocaleString();
+  document.getElementById("cps").textContent=cps.toFixed(1);
+  document.getElementById("upgrades").innerHTML=ups.map((u,i)=>
+    `<div class="upg" onclick="buy(${i})">
+      <div class="emoji">${u.emoji}</div>
+      <div class="name">${u.name}</div>
+      <div class="cost">🥤 ${u.cost.toLocaleString()}</div>
+      <div class="owned">×${u.owned}</div>
+    </div>`
+  ).join("");
+}
+setInterval(()=>{soda+=cps/20;render();},50);
+render();
+</script></body></html>
